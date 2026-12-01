@@ -225,22 +225,48 @@
     100% { transform: translateY(-8vh) scale(1.1); opacity: 0; }
   }
 
-  /* ---------- 3D-секция ---------- */
+  /* ---------- 3D-шоурум ---------- */
   .model3d { position: relative; height: 100vh; overflow: hidden; }
   #scene3d { position: absolute; inset: 0; cursor: grab; touch-action: pan-y; }
   #scene3d.dragging { cursor: grabbing; }
-  .model3d .head3d {
-    position: absolute; top: 90px; left: 0; right: 0; text-align: center; z-index: 2; pointer-events: none;
+  .head3d { position: absolute; top: 84px; left: 0; right: 0; text-align: center; z-index: 2; pointer-events: none; }
+  .head3d h2 { font-size: clamp(1.6rem, 4vw, 2.8rem); }
+  .head3d h2 em { font-style: normal; color: var(--accent2); }
+  .head3d p { color: var(--muted); margin-top: 12px; font-size: .9rem; }
+  .car-tabs {
+    position: absolute; top: 168px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 12px; z-index: 3;
   }
-  .model3d .head3d h2 { font-size: clamp(1.6rem, 4vw, 2.8rem); }
-  .model3d .head3d h2 em { font-style: normal; color: var(--accent2); }
-  .model3d .head3d p { color: var(--muted); margin-top: 12px; font-size: .9rem; }
-  .paints {
-    position: absolute; bottom: 46px; left: 50%; transform: translateX(-50%);
-    display: flex; gap: 14px; z-index: 2;
+  .car-tab {
+    padding: 12px 26px; border-radius: 40px; border: 1px solid rgba(255,255,255,.15);
+    background: rgba(10,12,20,.55); backdrop-filter: blur(10px); color: var(--muted);
+    font-family: 'Unbounded', sans-serif; font-size: .78rem; letter-spacing: .08em;
+    cursor: pointer; transition: all .3s;
   }
+  .car-tab:hover { color: var(--text); border-color: rgba(255,255,255,.4); }
+  .car-tab.active {
+    background: linear-gradient(90deg, var(--accent), #ff5e3a); color: #fff;
+    border-color: transparent; box-shadow: 0 8px 30px rgba(255,45,85,.45);
+  }
+  .car-info {
+    position: absolute; left: clamp(20px, 5vw, 70px); bottom: 120px; z-index: 2;
+    width: min(340px, 86vw); padding: 26px 28px; border-radius: 22px;
+    background: rgba(9,10,16,.62); border: 1px solid rgba(255,255,255,.1);
+    backdrop-filter: blur(14px); transition: opacity .28s ease, transform .28s ease;
+  }
+  .car-info.switching { opacity: 0; transform: translateY(16px); }
+  .car-info h3 { font-size: 1.45rem; }
+  .car-info .sub { color: var(--muted); font-size: .85rem; margin: 6px 0 16px; }
+  .car-info .spec-row {
+    display: flex; justify-content: space-between; padding: 10px 0;
+    border-top: 1px solid rgba(255,255,255,.08); font-size: .85rem;
+  }
+  .car-info .spec-row b { font-family: 'Unbounded', sans-serif; font-weight: 500; font-size: .9rem; }
+  .car-info .spec-row span { color: var(--muted); }
+  .car-price { margin-top: 16px; font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 1.25rem; color: var(--accent); }
+  .paints { position: absolute; right: clamp(20px, 5vw, 70px); bottom: 46px; display: flex; gap: 14px; z-index: 2; }
   .paint {
-    width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+    width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
     border: 2px solid rgba(255,255,255,.25); transition: transform .25s, box-shadow .25s, border-color .25s;
   }
   .paint:hover { transform: scale(1.15); }
@@ -252,41 +278,14 @@
   }
   .hint3d svg { animation: wiggle 2s ease-in-out infinite; }
   @keyframes wiggle { 0%,100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
-  @media (max-width: 640px) { .hint3d { display: none; } }
-
-  /* ---------- Модели (карточки) ---------- */
-  .models { padding: 130px clamp(20px, 5vw, 70px); position: relative; }
-  .section-head { text-align: center; margin-bottom: 80px; }
-  .section-head .kicker { color: var(--accent2); letter-spacing: .35em; font-size: .75rem; text-transform: uppercase; }
-  .section-head h2 { font-size: clamp(2rem, 5vw, 3.4rem); margin-top: 18px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 30px; max-width: 1250px; margin: 0 auto; }
-  .card {
-    position: relative; border-radius: 24px; padding: 2px;
-    background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.02));
-    transform-style: preserve-3d; transition: transform .15s ease-out;
-    opacity: 0; transform: translateY(70px);
+  @media (max-width: 760px) {
+    .car-tabs { top: 150px; width: calc(100% - 24px); justify-content: center; flex-wrap: wrap; }
+    .car-tab { padding: 10px 18px; font-size: .7rem; }
+    .car-info { left: 50%; transform: translateX(-50%); bottom: 100px; padding: 18px 20px; }
+    .car-info.switching { transform: translateX(-50%) translateY(16px); }
+    .paints { right: 16px; bottom: 24px; }
+    .hint3d { display: none; }
   }
-  .card.visible { animation: cardIn .9s cubic-bezier(.2,.7,.2,1) both; }
-  @keyframes cardIn { to { opacity: 1; transform: none; } }
-  .card-in {
-    border-radius: 22px; background: linear-gradient(180deg, #0d0f17, #090a10);
-    padding: 40px 32px; height: 100%; transform: translateZ(30px);
-  }
-  .card:hover { box-shadow: 0 30px 80px rgba(255,45,85,.15); }
-  .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
-  .card-badge {
-    font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--accent2);
-    border: 1px solid rgba(0,229,255,.3); padding: 6px 14px; border-radius: 20px;
-  }
-  .card-num { font-family: 'Unbounded'; font-weight: 300; color: rgba(255,255,255,.12); font-size: 2.6rem; }
-  .card h3 { font-size: 1.5rem; margin-bottom: 6px; }
-  .card .sub { color: var(--muted); font-size: .9rem; margin-bottom: 34px; }
-  .spec-row { display: flex; justify-content: space-between; padding: 13px 0; border-top: 1px solid rgba(255,255,255,.07); font-size: .9rem; }
-  .spec-row b { font-family: 'Unbounded'; font-weight: 500; font-size: .95rem; }
-  .spec-row span { color: var(--muted); }
-  .card-price { margin-top: 34px; display: flex; align-items: baseline; gap: 10px; }
-  .card-price .price { font-family: 'Unbounded'; font-weight: 700; font-size: 1.6rem; color: var(--accent); }
-  .card-price small { color: var(--muted); }
 
   /* ---------- Статистика ---------- */
   .stats { padding: 120px 20px; position: relative; }
@@ -426,15 +425,21 @@
   </div>
 </div>
 
-<!-- 3D КОНФИГУРАТОР -->
-<section class="model3d" id="model3d">
+<!-- 3D ШОУРУМ -->
+<section class="model3d" id="models">
   <canvas id="scene3d"></canvas>
   <div class="head3d reveal">
-    <h2>Крутить <em>в 3D</em></h2>
-    <p>Тяните мышкой, чтобы вращать автомобиль</p>
+    <h2>Выбери свой <em>AURON</em></h2>
+    <p>Тяните мышкой, чтобы осмотреть автомобиль в 3D</p>
   </div>
+  <div class="car-tabs" id="carTabs">
+    <button class="car-tab active" data-car="gt">AURON GT</button>
+    <button class="car-tab" data-car="s">AURON S</button>
+    <button class="car-tab" data-car="x">AURON X</button>
+  </div>
+  <div class="car-info" id="carInfo"></div>
   <div class="paints">
-    <div class="paint active" data-color="#ff2d55" style="background:#ff2d55;color:#ff2d55"></div>
+    <div class="paint" data-color="#ff2d55" style="background:#ff2d55;color:#ff2d55"></div>
     <div class="paint" data-color="#00e5ff" style="background:#00e5ff;color:#00e5ff"></div>
     <div class="paint" data-color="#ffd60a" style="background:#ffd60a;color:#ffd60a"></div>
     <div class="paint" data-color="#bfff00" style="background:#bfff00;color:#bfff00"></div>
@@ -445,52 +450,6 @@
       <path d="M8 1 L2 7 L8 13"/><path d="M18 1 L24 7 L18 13"/>
     </svg>
   тяните в стороны
-  </div>
-</section>
-
-<!-- МОДЕЛИ -->
-<section class="models" id="models">
-  <div class="section-head reveal">
-    <div class="kicker">Линейка</div>
-    <h2>Модели AURON</h2>
-  </div>
-  <div class="cards">
-    <div class="card" data-tilt>
-      <div class="card-in">
-        <div class="card-top"><span class="card-badge">GT-R</span><span class="card-num">01</span></div>
-        <h3>AURON GT</h3>
-        <div class="sub">Флагманский гиперкар</div>
-        <div class="spec-row"><span>Мощность</span><b>1020 л.с.</b></div>
-        <div class="spec-row"><span>0–100 км/ч</span><b>2.4 с</b></div>
-        <div class="spec-row"><span>Запас хода</span><b>700 км</b></div>
-        <div class="spec-row"><span>Макс. скорость</span><b>340 км/ч</b></div>
-        <div class="card-price"><span class="price">12.9 млн ₽</span><small>от</small></div>
-      </div>
-    </div>
-    <div class="card" data-tilt>
-      <div class="card-in">
-        <div class="card-top"><span class="card-badge">S</span><span class="card-num">02</span></div>
-        <h3>AURON S</h3>
-        <div class="sub">Спорт-седан на каждый день</div>
-        <div class="spec-row"><span>Мощность</span><b>660 л.с.</b></div>
-        <div class="spec-row"><span>0–100 км/ч</span><b>3.1 с</b></div>
-        <div class="spec-row"><span>Запас хода</span><b>640 км</b></div>
-        <div class="spec-row"><span>Макс. скорость</span><b>280 км/ч</b></div>
-        <div class="card-price"><span class="price">7.4 млн ₽</span><small>от</small></div>
-      </div>
-    </div>
-    <div class="card" data-tilt>
-      <div class="card-in">
-        <div class="card-top"><span class="card-badge">X</span><span class="card-num">03</span></div>
-        <h3>AURON X</h3>
-        <div class="sub">Кроссовер-купе полного привода</div>
-        <div class="spec-row"><span>Мощность</span><b>540 л.с.</b></div>
-        <div class="spec-row"><span>0–100 км/ч</span><b>3.9 с</b></div>
-        <div class="spec-row"><span>Запас хода</span><b>720 км</b></div>
-        <div class="spec-row"><span>Макс. скорость</span><b>250 км/ч</b></div>
-        <div class="card-price"><span class="price">6.2 млн ₽</span><small>от</small></div>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -612,32 +571,18 @@ window.addEventListener('scroll', updateScenes, { passive: true });
 window.addEventListener('resize', updateScenes);
 updateScenes();
 
-/* Появление карточек и блоков */
+/* Появление блоков */
 const io = new IntersectionObserver(entries => {
   entries.forEach(e => {
     if (e.isIntersecting) {
-      e.target.classList.add('in', 'visible');
+      e.target.classList.add('in');
       io.unobserve(e.target);
     }
   });
 }, { threshold: 0.18 });
-document.querySelectorAll('.reveal, .card').forEach((el, i) => {
-  el.style.animationDelay = (i % 3) * 0.12 + 's';
-  io.observe(el);
-});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-/* 3D-наклон карточек за курсором */
-document.querySelectorAll('[data-tilt]').forEach(card => {
-  card.addEventListener('mousemove', e => {
-    const r = card.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const yy = (e.clientY - r.top) / r.height - 0.5;
-    card.style.transform = `rotateY(${x * 14}deg) rotateX(${-yy * 14}deg) translateY(-6px)`;
-  });
-  card.addEventListener('mouseleave', () => { card.style.transform = ''; });
-});
-
-/* ---------- 3D-сцена на Three.js ---------- */
+/* ---------- 3D-шоурум на Three.js ---------- */
 (async function () {
   const canvas = document.getElementById('scene3d');
   if (!canvas || !window.WebGLRenderingContext) return;
@@ -648,74 +593,15 @@ document.querySelectorAll('[data-tilt]').forEach(card => {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x07080c, 0.055);
+  scene.fog = new THREE.FogExp2(0x07080c, 0.05);
 
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-  camera.position.set(0, 2.2, 8.5);
+  camera.position.set(0, 2.4, 9);
 
   scene.add(new THREE.AmbientLight(0x334, 1.2));
   const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(5, 8, 6); scene.add(key);
   const rimA = new THREE.PointLight(0xff2d55, 40, 30); rimA.position.set(-6, 2, -4); scene.add(rimA);
   const rimB = new THREE.PointLight(0x00e5ff, 40, 30); rimB.position.set(6, 2, -4); scene.add(rimB);
-
-  const car = new THREE.Group();
-  scene.add(car);
-  const paint = new THREE.MeshStandardMaterial({ color: 0xff2d55, metalness: 0.85, roughness: 0.28 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x0a0b12, metalness: 0.6, roughness: 0.4 });
-  const glass = new THREE.MeshPhysicalMaterial({ color: 0x0b1220, metalness: 0.9, roughness: 0.08, transparent: true, opacity: 0.9 });
-  const glowR = new THREE.MeshBasicMaterial({ color: 0xff2d55 });
-  const glowC = new THREE.MeshBasicMaterial({ color: 0x00e5ff });
-
-  function profileShape(pts, w) {
-    const s = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1])));
-    const g = new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 3 });
-    g.translate(0, 0, -w / 2);
-    return g;
-  }
-
-  const body = new THREE.Mesh(profileShape([
-    [-2.3, 0.18], [-2.35, 0.62], [-1.7, 0.72], [-0.9, 0.74], [-0.35, 0.55],
-    [0.9, 0.5], [1.7, 0.55], [2.3, 0.5], [2.32, 0.16], [1.6, 0.12], [-1.6, 0.12]
-  ], 1.7), paint);
-  body.rotation.y = Math.PI / 2;
-  car.add(body);
-
-  const cabin = new THREE.Mesh(profileShape([
-    [-1.05, 0.68], [-0.65, 1.18], [0.25, 1.2], [0.8, 0.7]
-  ], 1.35), glass);
-  cabin.rotation.y = Math.PI / 2;
-  car.add(cabin);
-
-  const spoiler = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.07, 0.42), dark);
-  spoiler.position.set(-2.15, 1.0, 0);
-  car.add(spoiler);
-  [[-0.75], [0.75]].forEach(([z]) => {
-    const st = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.3, 0.09), dark);
-    st.position.set(-2.15, 0.84, z); car.add(st);
-  });
-
-  const wheelG = new THREE.CylinderGeometry(0.46, 0.46, 0.34, 28);
-  const rimG = new THREE.TorusGeometry(0.47, 0.035, 10, 40);
-  const wheels = [];
-  [[-1.45, 0.92], [-1.45, -0.92], [1.5, 0.92], [1.5, -0.92]].forEach(([x, z]) => {
-    const w = new THREE.Group();
-    const tire = new THREE.Mesh(wheelG, dark); tire.rotation.x = Math.PI / 2;
-    const rim = new THREE.Mesh(rimG, glowC); rim.rotation.x = Math.PI / 2;
-    rim.position.x = z > 0 ? 0.18 : -0.18;
-    w.add(tire, rim);
-    w.position.set(x, 0.46, z);
-    wheels.push(w); car.add(w);
-  });
-
-  const headG = new THREE.BoxGeometry(0.08, 0.09, 0.5);
-  [[1.45, 0.55], [1.45, -0.55]].forEach(([x, z]) => {
-    const l = new THREE.Mesh(headG, glowR); l.position.set(x, 0.5, z); car.add(l);
-  });
-  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 1.5), glowC);
-  tail.position.set(-2.36, 0.55, 0); car.add(tail);
-
-  const under = new THREE.PointLight(0xff2d55, 26, 8);
-  under.position.set(0, 0.15, 0); car.add(under);
 
   const grid = new THREE.GridHelper(60, 60, 0x00e5ff, 0x0e2233);
   grid.material.transparent = true; grid.material.opacity = 0.35;
@@ -726,6 +612,137 @@ document.querySelectorAll('[data-tilt]').forEach(card => {
     new THREE.MeshStandardMaterial({ color: 0x05060a, metalness: 0.7, roughness: 0.5 })
   );
   floor.rotation.x = -Math.PI / 2; scene.add(floor);
+
+  const paint = new THREE.MeshStandardMaterial({ color: 0xff2d55, metalness: 0.85, roughness: 0.28 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x0a0b12, metalness: 0.6, roughness: 0.4 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0x0b1220, metalness: 0.9, roughness: 0.08, transparent: true, opacity: 0.9 });
+  const glowC = new THREE.MeshBasicMaterial({ color: 0x00e5ff });
+  const glowHead = new THREE.MeshBasicMaterial({ color: 0xff2d55 });
+
+  const CARS = {
+    gt: {
+      name: 'AURON GT', sub: 'Флагманский гиперкар', price: '12.9 млн ₽', color: '#ff2d55', camY: 0.7,
+      specs: [['Мощность', '1020 л.с.'], ['0–100 км/ч', '2.4 с'], ['Запас хода', '700 км'], ['Макс. скорость', '340 км/ч']],
+      bodyW: 1.7,
+      body: [[-2.3, 0.18], [-2.35, 0.62], [-1.7, 0.72], [-0.9, 0.74], [-0.35, 0.55], [0.9, 0.5], [1.7, 0.55], [2.3, 0.5], [2.32, 0.16], [1.6, 0.12], [-1.6, 0.12]],
+      cabinW: 1.35,
+      cabin: [[-1.05, 0.68], [-0.65, 1.18], [0.25, 1.2], [0.8, 0.7]],
+      wheels: { r: 0.46, y: 0.46, xF: 1.5, xR: -1.45, z: 0.92 },
+      spoiler: true, spoilerY: 1.0, nose: 2.3, tailX: -2.36, lightY: 0.5
+    },
+    s: {
+      name: 'AURON S', sub: 'Спорт-седан на каждый день', price: '7.4 млн ₽', color: '#00e5ff', camY: 0.65,
+      specs: [['Мощность', '660 л.с.'], ['0–100 км/ч', '3.1 с'], ['Запас хода', '640 км'], ['Макс. скорость', '280 км/ч']],
+      bodyW: 1.75,
+      body: [[-2.5, 0.16], [-2.55, 0.6], [-2.0, 0.68], [-1.1, 0.7], [-0.4, 0.52], [0.9, 0.46], [1.9, 0.5], [2.55, 0.44], [2.56, 0.14], [1.7, 0.1], [-1.7, 0.1]],
+      cabinW: 1.4,
+      cabin: [[-1.2, 0.64], [-0.75, 1.06], [0.35, 1.08], [1.0, 0.62]],
+      wheels: { r: 0.44, y: 0.44, xF: 1.75, xR: -1.65, z: 0.95 },
+      spoiler: false, nose: 2.55, tailX: -2.56, lightY: 0.46
+    },
+    x: {
+      name: 'AURON X', sub: 'Кроссовер-купе полного привода', price: '6.2 млн ₽', color: '#bfff00', camY: 0.95,
+      specs: [['Мощность', '540 л.с.'], ['0–100 км/ч', '3.9 с'], ['Запас хода', '720 км'], ['Макс. скорость', '250 км/ч']],
+      bodyW: 1.8,
+      body: [[-2.1, 0.45], [-2.15, 0.95], [-1.4, 1.05], [-0.5, 1.02], [0.4, 0.85], [1.4, 0.8], [2.1, 0.85], [2.12, 0.4], [1.4, 0.35], [-1.4, 0.35]],
+      cabinW: 1.45,
+      cabin: [[-1.0, 1.0], [-0.55, 1.6], [0.4, 1.62], [0.95, 1.02]],
+      wheels: { r: 0.6, y: 0.6, xF: 1.4, xR: -1.35, z: 0.95 },
+      spoiler: false, nose: 2.12, tailX: -2.16, lightY: 0.82
+    }
+  };
+
+  let car = null, wheels = [], under = null;
+  const state = { current: 'gt', colors: { gt: '#ff2d55', s: '#00e5ff', x: '#bfff00' } };
+
+  function profileShape(pts, w) {
+    const s = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1])));
+    const g = new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 3 });
+    g.translate(0, 0, -w / 2);
+    return g;
+  }
+
+  function disposeCar() {
+    if (!car) return;
+    car.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
+    scene.remove(car); car = null;
+  }
+
+  function buildCar(id) {
+    disposeCar();
+    const c = CARS[id];
+    car = new THREE.Group();
+    wheels = [];
+
+    const body = new THREE.Mesh(profileShape(c.body, c.bodyW), paint);
+    body.rotation.y = Math.PI / 2;
+    car.add(body);
+
+    const cabin = new THREE.Mesh(profileShape(c.cabin, c.cabinW), glass);
+    cabin.rotation.y = Math.PI / 2;
+    car.add(cabin);
+
+    if (c.spoiler) {
+      const sp = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.07, 0.42), dark);
+      sp.position.set(c.tailX + 0.21, c.spoilerY, 0);
+      car.add(sp);
+      [-0.75, 0.75].forEach(z => {
+        const st = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.3, 0.09), dark);
+        st.position.set(c.tailX + 0.21, c.spoilerY - 0.16, z); car.add(st);
+      });
+    }
+
+    const wheelG = new THREE.CylinderGeometry(c.wheels.r, c.wheels.r, 0.34, 28);
+    const rimG = new THREE.TorusGeometry(c.wheels.r + 0.01, 0.035, 10, 40);
+    [[c.wheels.xR, c.wheels.z], [c.wheels.xR, -c.wheels.z], [c.wheels.xF, c.wheels.z], [c.wheels.xF, -c.wheels.z]].forEach(([x, z]) => {
+      const w = new THREE.Group();
+      const tire = new THREE.Mesh(wheelG, dark); tire.rotation.x = Math.PI / 2;
+      const rim = new THREE.Mesh(rimG, glowC); rim.rotation.x = Math.PI / 2;
+      rim.position.x = z > 0 ? 0.18 : -0.18;
+      w.add(tire, rim);
+      w.position.set(x, c.wheels.y, z);
+      wheels.push(w); car.add(w);
+    });
+
+    const headG = new THREE.BoxGeometry(0.08, 0.09, 0.5);
+    [c.wheels.z * 0.6, -c.wheels.z * 0.6].forEach(z => {
+      const l = new THREE.Mesh(headG, glowHead); l.position.set(c.nose, c.lightY, z); car.add(l);
+    });
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, c.bodyW * 0.9), glowC);
+    tail.position.set(c.tailX, c.lightY + 0.05, 0); car.add(tail);
+
+    under = new THREE.PointLight(paint.color.getHex(), 26, 8);
+    under.position.set(0, 0.15, 0); car.add(under);
+
+    car.scale.setScalar(0.001);
+    scene.add(car);
+  }
+
+  function applyColor(hex) {
+    paint.color.set(hex);
+    glowHead.color.set(hex);
+    if (under) under.color.set(hex);
+  }
+
+  const infoEl = document.getElementById('carInfo');
+  let infoTimer = null;
+  function renderInfo(id, animate = true) {
+    const c = CARS[id];
+    const fill = () => {
+      infoEl.innerHTML = '<h3>' + c.name + '</h3><div class="sub">' + c.sub + '</div>' +
+        c.specs.map(([k, v]) => '<div class="spec-row"><span>' + k + '</span><b>' + v + '</b></div>').join('') +
+        '<div class="car-price">' + c.price + '</div>';
+    };
+    if (!animate) { fill(); return; }
+    infoEl.classList.add('switching');
+    clearTimeout(infoTimer);
+    infoTimer = setTimeout(() => { fill(); infoEl.classList.remove('switching'); }, 260);
+  }
+
+  function syncPaints(hex) {
+    document.querySelectorAll('.paint').forEach(p =>
+      p.classList.toggle('active', p.dataset.color.toLowerCase() === hex.toLowerCase()));
+  }
 
   let targetRY = 0.6, currentRY = 0.6, velocity = 0, dragging = false, lastX = 0, idle = 0;
   canvas.addEventListener('pointerdown', e => {
@@ -742,11 +759,22 @@ document.querySelectorAll('[data-tilt]').forEach(card => {
   }));
 
   document.querySelectorAll('.paint').forEach(p => p.addEventListener('click', () => {
-    document.querySelectorAll('.paint').forEach(x => x.classList.remove('active'));
-    p.classList.add('active');
-    paint.color.set(p.dataset.color);
-    under.color.set(p.dataset.color);
-    glowR.color.set(p.dataset.color);
+    state.colors[state.current] = p.dataset.color;
+    applyColor(p.dataset.color);
+    syncPaints(p.dataset.color);
+  }));
+
+  document.querySelectorAll('.car-tab').forEach(tab => tab.addEventListener('click', () => {
+    const id = tab.dataset.car;
+    if (id === state.current || !CARS[id]) return;
+    state.current = id;
+    document.querySelectorAll('.car-tab').forEach(t => t.classList.toggle('active', t === tab));
+    buildCar(id);
+    applyColor(state.colors[id]);
+    syncPaints(state.colors[id]);
+    renderInfo(id);
+    targetRY = -0.6; currentRY = -1.6;
+    idle = 0;
   }));
 
   function resize() {
@@ -758,12 +786,17 @@ document.querySelectorAll('[data-tilt]').forEach(card => {
 
   let visible = false;
   new IntersectionObserver(en => { visible = en[0].isIntersecting; }, { threshold: 0.05 })
-    .observe(document.getElementById('model3d'));
+    .observe(document.getElementById('models'));
+
+  buildCar(state.current);
+  applyColor(state.colors[state.current]);
+  syncPaints(state.colors[state.current]);
+  renderInfo(state.current, false);
 
   const clock = new THREE.Clock();
   (function loop() {
     requestAnimationFrame(loop);
-    if (!visible) return;
+    if (!visible || !car) return;
     const t = clock.getElapsedTime();
     if (!dragging) {
       velocity *= 0.94; targetRY += velocity;
@@ -774,9 +807,11 @@ document.querySelectorAll('[data-tilt]').forEach(card => {
     car.rotation.y = currentRY;
     car.position.y = Math.sin(t * 1.4) * 0.05 + 0.03;
     car.rotation.z = Math.sin(t * 0.8) * 0.012;
+    const sc = car.scale.x + (1 - car.scale.x) * 0.08;
+    car.scale.setScalar(sc);
     wheels.forEach(w => { w.children[0].rotation.z -= 0.05; });
     camera.position.x += ((Math.sin(t * 0.3) * 1.4) - camera.position.x) * 0.02;
-    camera.lookAt(0, 0.7, 0);
+    camera.lookAt(0, CARS[state.current].camY, 0);
     renderer.render(scene, camera);
   })();
 })();
