@@ -3,748 +3,496 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AURON — Автомобили будущего</title>
+<title>AURON — Автомобили</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700;900&family=Manrope:wght@300;400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&family=Unbounded:wght@300;500;700&display=swap" rel="stylesheet">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   :root {
-    --bg: #07080c;
-    --accent: #ff2d55;
-    --accent2: #00e5ff;
-    --text: #eef0f6;
-    --muted: #8a8fa3;
+    --bg: #0b0b0d;
+    --panel: #121316;
+    --line: rgba(255,255,255,.09);
+    --text: #f2f3f5;
+    --muted: #9aa0ab;
+    --accent: #e10600;
   }
 
-  html { scroll-behavior: auto; }
-
   body {
-    background: var(--bg);
-    color: var(--text);
+    background: var(--bg); color: var(--text);
     font-family: 'Manrope', sans-serif;
     overflow-x: hidden;
   }
-
   ::selection { background: var(--accent); color: #fff; }
-
-  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar { width: 6px; }
   ::-webkit-scrollbar-track { background: var(--bg); }
-  ::-webkit-scrollbar-thumb { background: linear-gradient(var(--accent), var(--accent2)); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb { background: #2a2c31; border-radius: 3px; }
 
-  h1, h2, h3, .num { font-family: 'Unbounded', sans-serif; }
+  h1, h2, h3 { font-family: 'Unbounded', sans-serif; font-weight: 300; }
+  .label {
+    font-size: .7rem; letter-spacing: .4em; text-transform: uppercase;
+    color: var(--muted); font-weight: 500;
+  }
 
-  /* ---------- Прелоадер ---------- */
+  /* Прелоадер */
   #preloader {
-    position: fixed; inset: 0; z-index: 1000;
-    background: var(--bg);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 24px; transition: opacity .6s ease, visibility .6s;
+    position: fixed; inset: 0; z-index: 1000; background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity .5s, visibility .5s;
   }
   #preloader.done { opacity: 0; visibility: hidden; }
   .pre-logo {
-    font-family: 'Unbounded'; font-weight: 900; font-size: clamp(2rem, 6vw, 4rem);
-    letter-spacing: .2em; background: linear-gradient(90deg, var(--accent2), var(--accent), var(--accent2));
-    background-size: 200%; -webkit-background-clip: text; background-clip: text; color: transparent;
-    animation: shine 1.6s linear infinite;
+    font-family: 'Unbounded'; font-weight: 300; font-size: 1.4rem; letter-spacing: .5em;
+    animation: preFade 1.2s ease infinite alternate;
   }
-  @keyframes shine { to { background-position: 200% center; } }
-  .pre-bar { width: 220px; height: 2px; background: #1a1d28; overflow: hidden; border-radius: 2px; }
-  .pre-bar span { display: block; height: 100%; width: 40%; background: var(--accent); animation: load 1.2s ease-in-out infinite; }
-  @keyframes load { 0% { transform: translateX(-100%); } 100% { transform: translateX(550%); } }
+  @keyframes preFade { from { opacity: .25; } to { opacity: 1; } }
 
-  /* ---------- Навигация ---------- */
+  /* Прогресс */
+  #progress {
+    position: fixed; top: 0; left: 0; height: 2px; width: 0%; z-index: 200; background: var(--accent);
+  }
+
+  /* Навигация */
   nav {
     position: fixed; top: 0; left: 0; right: 0; z-index: 100;
     display: flex; align-items: center; justify-content: space-between;
-    padding: 22px clamp(20px, 5vw, 70px);
+    padding: 26px clamp(24px, 6vw, 90px);
     transition: background .4s, backdrop-filter .4s, padding .4s;
   }
-  nav.scrolled { background: rgba(7,8,12,.72); backdrop-filter: blur(14px); padding-top: 14px; padding-bottom: 14px; }
-  .logo { font-family: 'Unbounded'; font-weight: 900; font-size: 1.25rem; letter-spacing: .15em; }
-  .logo i { color: var(--accent); font-style: normal; }
-  .nav-links { display: flex; gap: 34px; list-style: none; }
+  nav.scrolled { background: rgba(11,11,13,.8); backdrop-filter: blur(16px); padding-top: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+  .logo { font-family: 'Unbounded'; font-weight: 500; font-size: 1.05rem; letter-spacing: .35em; }
+  .logo b { color: var(--accent); font-weight: 500; }
+  .nav-links { display: flex; gap: 44px; list-style: none; }
   .nav-links a {
-    color: var(--muted); text-decoration: none; font-size: .82rem; letter-spacing: .12em;
-    text-transform: uppercase; position: relative; transition: color .3s;
-  }
-  .nav-links a::after {
-    content: ''; position: absolute; left: 0; bottom: -6px; width: 0; height: 1px;
-    background: var(--accent); transition: width .3s;
+    color: var(--muted); text-decoration: none; font-size: .78rem; letter-spacing: .18em;
+    text-transform: uppercase; font-weight: 500; transition: color .3s;
   }
   .nav-links a:hover { color: var(--text); }
-  .nav-links a:hover::after { width: 100%; }
-  .nav-cta {
-    border: 1px solid rgba(255,255,255,.18); color: var(--text); text-decoration: none;
-    padding: 10px 22px; border-radius: 40px; font-size: .8rem; letter-spacing: .1em;
-    text-transform: uppercase; transition: all .3s;
-  }
-  .nav-cta:hover { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 30px rgba(255,45,85,.45); }
   @media (max-width: 820px) { .nav-links { display: none; } }
 
-  /* ---------- Прогресс скролла ---------- */
-  #progress {
-    position: fixed; top: 0; left: 0; height: 3px; width: 0%; z-index: 200;
-    background: linear-gradient(90deg, var(--accent2), var(--accent));
-    box-shadow: 0 0 12px rgba(255,45,85,.8);
-  }
-
-  /* ---------- HERO ---------- */
-  .hero {
-    height: 100vh; position: relative; display: flex; align-items: center; justify-content: center;
-    overflow: hidden; perspective: 900px;
-  }
-  .hero-bg {
-    position: absolute; inset: -10%;
-    background:
-      radial-gradient(ellipse 60% 45% at 50% 110%, rgba(255,45,85,.28), transparent 65%),
-      radial-gradient(ellipse 45% 35% at 15% 15%, rgba(0,229,255,.12), transparent 60%),
-      radial-gradient(ellipse 40% 30% at 85% 20%, rgba(120,60,255,.14), transparent 60%);
-    animation: bgPulse 8s ease-in-out infinite alternate;
-  }
-  @keyframes bgPulse { to { transform: scale(1.12) translateY(-2%); opacity: .85; } }
-
-  .grid-floor {
-    position: absolute; left: -50%; right: -50%; bottom: -10%; height: 55%;
-    background-image:
-      linear-gradient(rgba(0,229,255,.18) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0,229,255,.18) 1px, transparent 1px);
-    background-size: 70px 70px;
-    transform: rotateX(72deg);
-    mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent 85%);
-    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent 85%);
-    animation: floorMove 2.4s linear infinite;
-  }
-  @keyframes floorMove { to { background-position: 0 70px, 70px 0; } }
-
-  .speed-lines { position: absolute; inset: 0; overflow: hidden; }
-  .speed-lines span {
-    position: absolute; height: 1px; width: 130px;
-    background: linear-gradient(90deg, transparent, rgba(0,229,255,.6), transparent);
-    animation: dash 1.6s linear infinite;
-  }
-  @keyframes dash {
-    0% { transform: translateX(-160px) scaleX(.4); opacity: 0; }
-    30% { opacity: 1; }
-    100% { transform: translateX(110vw) scaleX(1.4); opacity: 0; }
-  }
-
-  .hero-content { position: relative; text-align: center; z-index: 3; will-change: transform, opacity; }
-  .hero-tag {
-    display: inline-block; border: 1px solid rgba(0,229,255,.35); color: var(--accent2);
-    padding: 8px 20px; border-radius: 30px; font-size: .75rem; letter-spacing: .3em;
-    text-transform: uppercase; margin-bottom: 28px; animation: fadeUp 1s .2s both;
-  }
-  .hero h1 {
-    font-size: clamp(2.6rem, 9vw, 7rem); font-weight: 900; line-height: 1.02;
-    letter-spacing: .02em; animation: fadeUp 1s .35s both;
-  }
-  .hero h1 .stroke {
-    color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.55);
-    display: block;
-  }
-  .hero h1 .grad {
-    background: linear-gradient(90deg, var(--accent), #ff7a3d, var(--accent));
-    background-size: 200%; -webkit-background-clip: text; background-clip: text; color: transparent;
-    animation: shine 3s linear infinite;
-  }
-  .hero-sub { margin-top: 26px; color: var(--muted); font-size: 1.05rem; animation: fadeUp 1s .5s both; }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
-
-  .hero-car {
-    position: relative; z-index: 2; margin-top: 40px;
-    animation: fadeUp 1.1s .65s both, carFloat 4s ease-in-out 1.8s infinite;
-  }
-  @keyframes carFloat { 50% { transform: translateY(-14px); } }
-
-  .car-silhouette { width: min(680px, 82vw); filter: drop-shadow(0 40px 60px rgba(255,45,85,.25)); }
-  .hero-scroll-hint {
-    position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%);
-    color: var(--muted); font-size: .72rem; letter-spacing: .3em; text-transform: uppercase;
-    display: flex; flex-direction: column; align-items: center; gap: 12px; z-index: 4;
-  }
-  .hero-scroll-hint .mouse {
-    width: 22px; height: 36px; border: 1.5px solid rgba(255,255,255,.35); border-radius: 12px;
-    position: relative;
-  }
-  .hero-scroll-hint .mouse::after {
-    content: ''; position: absolute; left: 50%; top: 7px; width: 3px; height: 7px;
-    background: var(--accent); border-radius: 3px; transform: translateX(-50%);
-    animation: wheel 1.4s ease-in-out infinite;
-  }
-  @keyframes wheel { 50% { transform: translate(-50%, 10px); opacity: .3; } }
-
-  /* ---------- Сцены со скроллом (как видео) ---------- */
-  .scene {
-    position: sticky; top: 0; height: 100vh; display: flex; align-items: center;
-    justify-content: center; overflow: hidden;
-  }
-  .scene-inner { text-align: center; padding: 0 6vw; will-change: transform, opacity; }
-
-  .scene-num {
-    font-size: clamp(5rem, 18vw, 13rem); font-weight: 900; line-height: 1;
-    color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.14);
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -54%);
-    pointer-events: none; will-change: transform;
-  }
-  .scene h2 { font-size: clamp(1.8rem, 5vw, 3.6rem); font-weight: 700; }
-  .scene p { margin-top: 18px; color: var(--muted); max-width: 560px; margin-left: auto; margin-right: auto; line-height: 1.7; }
-  .scene .accent-line {
-    width: 70px; height: 3px; margin: 0 auto 26px; border-radius: 3px;
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
-    box-shadow: 0 0 18px rgba(255,45,85,.6);
-  }
-
-  .s-red h2 span, .s-cyan h2 span { }
-  .s-red h2 em { color: var(--accent); font-style: normal; }
-  .s-cyan h2 em { color: var(--accent2); font-style: normal; }
-
-  .scene-track { position: relative; height: 500vh; }
-
-  /* Орбитальные кольца */
-  .orbits { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
-  .orbit {
-    position: absolute; border-radius: 50%; border: 1px solid rgba(0,229,255,.14);
+  /* HERO */
+  .hero { height: 100vh; position: relative; overflow: hidden; display: flex; align-items: flex-end; }
+  .hero img.bg {
+    position: absolute; inset: -6% 0; width: 100%; height: 112%; object-fit: cover;
+    filter: grayscale(35%) brightness(.6) contrast(1.05);
+    animation: kenburns 18s ease-in-out infinite alternate;
     will-change: transform;
   }
-  .orbit.o1 { width: 46vmin; height: 46vmin; border-top-color: rgba(255,45,85,.5); }
-  .orbit.o2 { width: 66vmin; height: 66vmin; border-left-color: rgba(0,229,255,.4); }
-  .orbit.o3 { width: 88vmin; height: 88vmin; border-bottom-color: rgba(255,45,85,.3); }
+  @keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.12); } }
+  .hero::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to top, var(--bg) 4%, rgba(11,11,13,.25) 45%, rgba(11,11,13,.55));
+  }
+  .hero-content { position: relative; z-index: 2; padding: 0 clamp(24px, 6vw, 90px) 12vh; width: 100%; }
+  .hero-content .label { display: block; margin-bottom: 22px; animation: heroUp 1s .2s both; }
+  .hero-content h1 {
+    font-size: clamp(3rem, 11vw, 9rem); font-weight: 200; line-height: .95;
+    letter-spacing: .04em; text-transform: uppercase; animation: heroUp 1s .35s both;
+  }
+  .hero-content h1 b { font-weight: 700; color: var(--accent); }
+  .hero-bottom {
+    display: flex; justify-content: space-between; align-items: flex-end; margin-top: 42px;
+    animation: heroUp 1s .5s both;
+  }
+  .hero-bottom p { color: var(--muted); max-width: 380px; line-height: 1.7; font-size: .95rem; }
+  .scroll-cue { display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--muted); }
+  .scroll-cue .line { width: 1px; height: 54px; background: rgba(255,255,255,.25); position: relative; overflow: hidden; }
+  .scroll-cue .line::after {
+    content: ''; position: absolute; top: -50%; left: 0; width: 100%; height: 50%;
+    background: var(--accent); animation: cue 1.6s ease-in-out infinite;
+  }
+  @keyframes cue { to { top: 110%; } }
+  @keyframes heroUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: none; } }
 
-  /* Частицы */
-  .particles { position: absolute; inset: 0; pointer-events: none; }
-  .particles i {
-    position: absolute; width: 4px; height: 4px; border-radius: 50%;
-    background: var(--accent2); opacity: .5; box-shadow: 0 0 8px var(--accent2);
-    animation: rise linear infinite;
+  /* Бегущая строка */
+  .marquee { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden; padding: 20px 0; white-space: nowrap; }
+  .marquee-track { display: inline-block; animation: marquee 22s linear infinite; }
+  .marquee span {
+    font-family: 'Unbounded'; font-weight: 300; font-size: .95rem; letter-spacing: .3em;
+    text-transform: uppercase; color: var(--muted); margin: 0 34px;
   }
-  .particles i:nth-child(3n) { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-  @keyframes rise {
-    0% { transform: translateY(105vh) scale(.6); opacity: 0; }
-    12% { opacity: .7; }
-    100% { transform: translateY(-8vh) scale(1.1); opacity: 0; }
-  }
+  .marquee span b { color: var(--accent); font-weight: 500; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
 
-  /* ---------- 3D-шоурум ---------- */
-  .model3d { position: relative; height: 100vh; overflow: hidden; }
-  #scene3d { position: absolute; inset: 0; cursor: grab; touch-action: pan-y; }
-  #scene3d.dragging { cursor: grabbing; }
-  .head3d { position: absolute; top: 84px; left: 0; right: 0; text-align: center; z-index: 2; pointer-events: none; }
-  .head3d h2 { font-size: clamp(1.6rem, 4vw, 2.8rem); }
-  .head3d h2 em { font-style: normal; color: var(--accent2); }
-  .head3d p { color: var(--muted); margin-top: 12px; font-size: .9rem; }
-  .car-tabs {
-    position: absolute; top: 168px; left: 50%; transform: translateX(-50%);
-    display: flex; gap: 12px; z-index: 3;
+  /* Галерея моделей */
+  .models { padding: 120px clamp(24px, 6vw, 90px) 40px; }
+  .models-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 60px; flex-wrap: wrap; gap: 20px; }
+  .models-head h2 { font-size: clamp(1.9rem, 4.5vw, 3.2rem); margin-top: 16px; text-transform: uppercase; }
+  .models-head .count { color: var(--muted); font-size: .85rem; letter-spacing: .2em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2px; background: var(--line); border: 1px solid var(--line); }
+  .car-card { background: var(--bg); cursor: pointer; position: relative; overflow: hidden; }
+  .car-card .ph { aspect-ratio: 16/10; overflow: hidden; position: relative; background: linear-gradient(135deg, #16171b, #0d0e11); }
+  .car-card .ph img {
+    width: 100%; height: 100%; object-fit: cover;
+    filter: grayscale(30%) brightness(.82); transition: transform .8s cubic-bezier(.2,.7,.2,1), filter .5s;
   }
-  .car-tab {
-    padding: 12px 26px; border-radius: 40px; border: 1px solid rgba(255,255,255,.15);
-    background: rgba(10,12,20,.55); backdrop-filter: blur(10px); color: var(--muted);
-    font-family: 'Unbounded', sans-serif; font-size: .78rem; letter-spacing: .08em;
-    cursor: pointer; transition: all .3s;
+  .car-card .ph::after {
+    content: 'ФОТО СКОРО'; position: absolute; inset: 0; display: none;
+    place-items: center; color: #3a3d44; letter-spacing: .3em; font-size: .7rem;
   }
-  .car-tab:hover { color: var(--text); border-color: rgba(255,255,255,.4); }
-  .car-tab.active {
-    background: linear-gradient(90deg, var(--accent), #ff5e3a); color: #fff;
-    border-color: transparent; box-shadow: 0 8px 30px rgba(255,45,85,.45);
+  .car-card .ph.noimg img { display: none; }
+  .car-card .ph.noimg::after { display: grid; }
+  .car-card:hover .ph img { transform: scale(1.07); filter: grayscale(0%) brightness(.95); }
+  .car-card .view {
+    position: absolute; right: 18px; bottom: 18px; z-index: 2;
+    background: rgba(11,11,13,.7); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,.18); color: var(--text);
+    font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; padding: 10px 18px;
+    opacity: 0; transform: translateY(12px); transition: all .4s;
   }
-  .car-info {
-    position: absolute; left: clamp(20px, 5vw, 70px); bottom: 120px; z-index: 2;
-    width: min(340px, 86vw); padding: 26px 28px; border-radius: 22px;
-    background: rgba(9,10,16,.62); border: 1px solid rgba(255,255,255,.1);
-    backdrop-filter: blur(14px); transition: opacity .28s ease, transform .28s ease;
-  }
-  .car-info.switching { opacity: 0; transform: translateY(16px); }
-  .car-info h3 { font-size: 1.45rem; }
-  .car-info .sub { color: var(--muted); font-size: .85rem; margin: 6px 0 16px; }
-  .car-info .spec-row {
-    display: flex; justify-content: space-between; padding: 10px 0;
-    border-top: 1px solid rgba(255,255,255,.08); font-size: .85rem;
-  }
-  .car-info .spec-row b { font-family: 'Unbounded', sans-serif; font-weight: 500; font-size: .9rem; }
-  .car-info .spec-row span { color: var(--muted); }
-  .car-price { margin-top: 16px; font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 1.25rem; color: var(--accent); }
-  .paints { position: absolute; right: clamp(20px, 5vw, 70px); bottom: 46px; display: flex; gap: 14px; z-index: 2; }
-  .paint {
-    width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
-    border: 2px solid rgba(255,255,255,.25); transition: transform .25s, box-shadow .25s, border-color .25s;
-  }
-  .paint:hover { transform: scale(1.15); }
-  .paint.active { border-color: #fff; transform: scale(1.2); box-shadow: 0 0 20px currentColor; }
-  .hint3d {
-    position: absolute; bottom: 46px; left: clamp(20px, 5vw, 70px); z-index: 2;
-    color: var(--muted); font-size: .75rem; letter-spacing: .25em; text-transform: uppercase;
-    display: flex; align-items: center; gap: 10px;
-  }
-  .hint3d svg { animation: wiggle 2s ease-in-out infinite; }
-  @keyframes wiggle { 0%,100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
-  @media (max-width: 760px) {
-    .car-tabs { top: 150px; width: calc(100% - 24px); justify-content: center; flex-wrap: wrap; }
-    .car-tab { padding: 10px 18px; font-size: .7rem; }
-    .car-info { left: 50%; transform: translateX(-50%); bottom: 100px; padding: 18px 20px; }
-    .car-info.switching { transform: translateX(-50%) translateY(16px); }
-    .paints { right: 16px; bottom: 24px; }
-    .hint3d { display: none; }
+  .car-card:hover .view { opacity: 1; transform: none; }
+  .car-card .meta { padding: 22px 24px 26px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .car-card .meta h3 { font-size: .95rem; font-weight: 500; letter-spacing: .06em; }
+  .car-card .meta .m-sub { display: block; color: var(--muted); font-size: .75rem; margin-top: 7px; font-family: 'Manrope'; font-weight: 400; }
+  .car-card .meta .price { font-family: 'Unbounded'; font-weight: 300; font-size: .85rem; color: var(--muted); white-space: nowrap; }
+  .car-card:hover .meta .price { color: var(--accent); }
+  .car-card .num {
+    position: absolute; top: 16px; left: 20px; z-index: 2;
+    font-family: 'Unbounded'; font-weight: 300; font-size: .75rem; color: rgba(255,255,255,.75);
+    background: rgba(11,11,13,.55); backdrop-filter: blur(6px); padding: 7px 12px;
   }
 
-  /* ---------- Статистика ---------- */
-  .stats { padding: 120px 20px; position: relative; }
-  .stats-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 40px; max-width: 1100px; margin: 0 auto; text-align: center;
+  /* Модальное окно машины */
+  .modal {
+    position: fixed; inset: 0; z-index: 500; background: var(--bg);
+    opacity: 0; visibility: hidden; transition: opacity .45s, visibility .45s;
+    display: grid; grid-template-columns: 1.25fr 1fr;
   }
-  .stat .num { font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 700; }
-  .stat .num b { color: var(--accent); }
-  .stat p { color: var(--muted); margin-top: 10px; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; }
+  .modal.open { opacity: 1; visibility: visible; }
+  .modal .left { position: relative; background: radial-gradient(ellipse 80% 60% at 50% 65%, #15161a, var(--bg)); border-right: 1px solid var(--line); }
+  #m3d { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+  #m3d.dragging { cursor: grabbing; }
+  .m3d-hint {
+    position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+    color: var(--muted); font-size: .68rem; letter-spacing: .3em; text-transform: uppercase; pointer-events: none;
+  }
+  .modal .right { padding: clamp(28px, 4vw, 64px); overflow-y: auto; position: relative; }
+  .m-close {
+    position: absolute; top: 24px; right: 24px; width: 46px; height: 46px;
+    border: 1px solid var(--line); background: none; color: var(--text);
+    font-size: 1.1rem; cursor: pointer; transition: all .3s; z-index: 5;
+  }
+  .m-close:hover { background: var(--accent); border-color: var(--accent); transform: rotate(90deg); }
+  .m-body { opacity: 0; transform: translateY(30px); transition: opacity .5s .15s, transform .5s .15s; }
+  .modal.open .m-body { opacity: 1; transform: none; }
+  .m-body .label { display: block; margin-bottom: 14px; }
+  .m-body h2 { font-size: clamp(1.6rem, 3vw, 2.6rem); text-transform: uppercase; font-weight: 300; }
+  .m-body .m-sub { color: var(--muted); margin: 14px 0 30px; line-height: 1.75; font-size: .95rem; }
+  .m-specs { border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; }
+  .m-specs > div { padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .m-specs > div:nth-child(odd) { border-right: 1px solid var(--line); padding-right: 20px; }
+  .m-specs > div:nth-child(even) { padding-left: 20px; }
+  .m-specs span { display: block; color: var(--muted); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 8px; }
+  .m-specs b { font-family: 'Unbounded'; font-weight: 300; font-size: 1.05rem; }
+  .m-price-row { display: flex; align-items: baseline; gap: 14px; margin-top: 34px; }
+  .m-price-row .price { font-family: 'Unbounded'; font-weight: 500; font-size: 1.7rem; }
+  .m-price-row small { color: var(--muted); }
+  .m-btn {
+    display: block; width: 100%; margin-top: 22px; padding: 18px; text-align: center;
+    background: var(--accent); color: #fff; text-decoration: none; font-weight: 600;
+    letter-spacing: .14em; text-transform: uppercase; font-size: .8rem;
+    transition: filter .3s, transform .3s;
+  }
+  .m-btn:hover { filter: brightness(1.2); transform: translateY(-2px); }
+  @media (max-width: 900px) {
+    .modal { grid-template-columns: 1fr; grid-template-rows: 44vh 56vh; }
+    .modal .left { border-right: none; border-bottom: 1px solid var(--line); }
+  }
 
-  /* ---------- CTA / футер ---------- */
-  .cta { position: relative; padding: 160px 20px; text-align: center; overflow: hidden; }
-  .cta-glow {
-    position: absolute; left: 50%; bottom: -40%; transform: translateX(-50%);
-    width: 90vw; height: 70vh; border-radius: 50%;
-    background: radial-gradient(ellipse at center, rgba(255,45,85,.22), transparent 65%);
-    filter: blur(30px);
-  }
-  .cta h2 { font-size: clamp(2rem, 6vw, 4rem); position: relative; }
+  /* Статистика */
+  .stats { padding: 110px clamp(24px, 6vw, 90px); border-top: 1px solid var(--line); }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; }
+  .stat .num { font-family: 'Unbounded'; font-weight: 300; font-size: clamp(2.2rem, 5vw, 3.6rem); }
+  .stat .num b { color: var(--accent); font-weight: 300; }
+  .stat p { color: var(--muted); margin-top: 12px; font-size: .75rem; letter-spacing: .22em; text-transform: uppercase; }
+
+  /* CTA */
+  .cta { padding: 150px 24px; text-align: center; border-top: 1px solid var(--line); }
+  .cta h2 { font-size: clamp(1.8rem, 5vw, 3.4rem); text-transform: uppercase; }
   .cta h2 em { font-style: normal; color: var(--accent); }
-  .cta p { color: var(--muted); margin: 22px auto 44px; max-width: 480px; position: relative; }
+  .cta p { color: var(--muted); margin: 20px auto 42px; max-width: 460px; line-height: 1.7; }
   .btn-main {
-    position: relative; display: inline-block; padding: 18px 52px; border-radius: 50px;
-    background: linear-gradient(90deg, var(--accent), #ff5e3a);
-    color: #fff; text-decoration: none; font-weight: 600; letter-spacing: .06em;
-    box-shadow: 0 10px 40px rgba(255,45,85,.4); transition: transform .3s, box-shadow .3s;
+    display: inline-block; padding: 18px 54px; background: var(--accent); color: #fff;
+    text-decoration: none; font-weight: 600; font-size: .8rem; letter-spacing: .16em; text-transform: uppercase;
+    transition: transform .3s, filter .3s;
   }
-  .btn-main:hover { transform: translateY(-4px) scale(1.03); box-shadow: 0 18px 60px rgba(255,45,85,.6); }
+  .btn-main:hover { transform: translateY(-3px); filter: brightness(1.2); }
 
   footer {
-    border-top: 1px solid rgba(255,255,255,.07);
-    padding: 44px clamp(20px, 5vw, 70px);
-    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 18px;
-    color: var(--muted); font-size: .85rem;
+    border-top: 1px solid var(--line); padding: 40px clamp(24px, 6vw, 90px);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+    color: var(--muted); font-size: .8rem;
   }
-  footer .f-logo { font-family: 'Unbounded'; font-weight: 700; color: var(--text); letter-spacing: .15em; }
 
-  .reveal { opacity: 0; transform: translateY(60px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
+  .reveal { opacity: 0; transform: translateY(46px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
   .reveal.in { opacity: 1; transform: none; }
 </style>
 </head>
 <body>
 
-<div id="preloader">
-  <div class="pre-logo">AURON</div>
-  <div class="pre-bar"><span></span></div>
-</div>
-
+<div id="preloader"><div class="pre-logo">AURON</div></div>
 <div id="progress"></div>
 
 <nav id="nav">
-  <div class="logo">AUR<i>O</i>N</div>
+  <div class="logo">AUR<b>O</b>N</div>
   <ul class="nav-links">
-    <li><a href="#models">Модели</a></li>
-    <li><a href="#stats">Технологии</a></li>
+    <li><a href="#models">Модельный ряд</a></li>
+    <li><a href="#stats">Показатели</a></li>
     <li><a href="#cta">Контакты</a></li>
   </ul>
-  <a href="#cta" class="nav-cta">Тест-драйв</a>
 </nav>
 
-<!-- HERO -->
-<header class="hero">
-  <div class="hero-bg"></div>
-  <div class="grid-floor"></div>
-  <div class="speed-lines" id="speedLines"></div>
-  <div class="hero-content" id="heroContent">
-    <span class="hero-tag">Электрическая эра</span>
-    <h1>
-      <span class="stroke">СКОРОСТЬ</span>
-      <span class="grad">НОВОГО РОДА</span>
-    </h1>
-    <p class="hero-sub">AURON GT-R Edition — 1020 л.с. Разгон до сотни за 2.4 секунды.</p>
-  </div>
-  <div class="hero-scroll-hint">
-    <div class="mouse"></div>
-    листай вниз
+<header class="hero" id="hero">
+  <img class="bg" id="heroImg" src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1920&q=80" alt="">
+  <div class="hero-content">
+    <span class="label">Автосалон · Москва · 2025</span>
+    <h1>AUR<b>O</b>N</h1>
+    <div class="hero-bottom">
+      <p>Десять автомобилей. Один стандарт. Нажмите на любую модель, чтобы рассмотреть её в 3D и изучить характеристики.</p>
+      <div class="scroll-cue"><span class="label">Листайте</span><div class="line"></div></div>
+    </div>
   </div>
 </header>
 
-<!-- СКРОЛЛ-СЦЕНЫ (как видео) -->
-<div class="scene-track">
-  <div class="scene s-red">
-    <div class="orbits">
-      <div class="orbit o1" data-orbit="18"></div>
-      <div class="orbit o2" data-orbit="-12"></div>
-      <div class="orbit o3" data-orbit="7"></div>
-    </div>
-    <div class="scene-num">01</div>
-    <div class="scene-inner" data-fade>
-      <div class="accent-line"></div>
-      <h2>Мгновенный <em>отклик</em></h2>
-      <p>Два электромотора с векторным распределением момента. Крутящий момент доступен с первого оборота — без пауз, без переключений.</p>
-    </div>
-  </div>
+<div class="marquee">
+  <div class="marquee-track" id="marquee"></div>
+</div>
 
-  <div class="scene s-cyan">
-    <div class="particles" id="particles"></div>
-    <div class="scene-num">02</div>
-    <div class="scene-inner" data-fade>
-      <div class="accent-line"></div>
-      <h2>Запас хода <em>700 км</em></h2>
-      <p>Твердотельная батарея 120 кВт·ч. Зарядка от 10 до 80% — за 18 минут на станции 350 кВт.</p>
+<section class="models" id="models">
+  <div class="models-head reveal">
+    <div>
+      <span class="label">Каталог</span>
+      <h2>Модельный ряд</h2>
     </div>
+    <div class="count">10 АВТОМОБИЛЕЙ · КЛИК = 3D-ОСМОТР</div>
   </div>
+  <div class="grid" id="grid"></div>
+</section>
 
-  <div class="scene s-red">
-    <div class="orbits">
-      <div class="orbit o1" data-orbit="-22"></div>
-      <div class="orbit o2" data-orbit="14"></div>
-    </div>
-    <div class="scene-num">03</div>
-    <div class="scene-inner" data-fade>
-      <div class="accent-line"></div>
-      <h2>Карбон и <em>аэродинамика</em></h2>
-      <p>Кузов из карбонового монокока. Активное антикрыло создаёт 340 кг прижимной силы на скорости 250 км/ч.</p>
-    </div>
+<div class="modal" id="modal">
+  <div class="left">
+    <canvas id="m3d"></canvas>
+    <div class="m3d-hint">Тяните, чтобы вращать</div>
   </div>
-
-  <div class="scene s-cyan">
-    <div class="scene-num">04</div>
-    <div class="scene-inner" data-fade>
-      <div class="accent-line"></div>
-      <h2>Автопилот <em>AURON Drive</em></h2>
-      <p>14 камер, 5 радаров и лидар нового поколения. Машина видит дорогу на 500 метров вперёд — в любую погоду.</p>
-    </div>
-  </div>
-
-  <div class="scene s-red">
-    <div class="particles" id="particles2"></div>
-    <div class="scene-num">05</div>
-    <div class="scene-inner" data-fade>
-      <div class="accent-line"></div>
-      <h2>Твоё будущее — <em>уже здесь</em></h2>
-      <p>Первые поставки — этой зимой. Оставь заявку и забронируй конфигурацию со скидкой раннего заказа.</p>
-    </div>
+  <div class="right">
+    <button class="m-close" id="mClose" aria-label="Закрыть">✕</button>
+    <div class="m-body" id="mBody"></div>
   </div>
 </div>
 
-<!-- 3D ШОУРУМ -->
-<section class="model3d" id="models">
-  <canvas id="scene3d"></canvas>
-  <div class="head3d reveal">
-    <h2>Выбери свой <em>AURON</em></h2>
-    <p>Тяните мышкой, чтобы осмотреть автомобиль в 3D</p>
-  </div>
-  <div class="car-tabs" id="carTabs">
-    <button class="car-tab active" data-car="gt">AURON GT</button>
-    <button class="car-tab" data-car="s">AURON S</button>
-    <button class="car-tab" data-car="x">AURON X</button>
-  </div>
-  <div class="car-info" id="carInfo"></div>
-  <div class="paints">
-    <div class="paint" data-color="#ff2d55" style="background:#ff2d55;color:#ff2d55"></div>
-    <div class="paint" data-color="#00e5ff" style="background:#00e5ff;color:#00e5ff"></div>
-    <div class="paint" data-color="#ffd60a" style="background:#ffd60a;color:#ffd60a"></div>
-    <div class="paint" data-color="#bfff00" style="background:#bfff00;color:#bfff00"></div>
-    <div class="paint" data-color="#f5f5f7" style="background:#f5f5f7;color:#f5f5f7"></div>
-  </div>
-  <div class="hint3d">
-    <svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.5">
-      <path d="M8 1 L2 7 L8 13"/><path d="M18 1 L24 7 L18 13"/>
-    </svg>
-  тяните в стороны
-  </div>
-</section>
-
-<!-- СТАТИСТИКА -->
 <section class="stats" id="stats">
   <div class="stats-grid">
-    <div class="stat reveal"><div class="num"><span data-count="1020">0</span><b>+</b></div><p>лошадиных сил</p></div>
-    <div class="stat reveal"><div class="num"><span data-count="2.4" data-decimal="1">0</span><b>с</b></div><p>до 100 км/ч</p></div>
-    <div class="stat reveal"><div class="num"><span data-count="700">0</span><b>км</b></div><p>запас хода</p></div>
-    <div class="stat reveal"><div class="num"><span data-count="18">0</span><b>мин</b></div><p>быстрая зарядка</p></div>
+    <div class="stat reveal"><div class="num"><span data-count="1020">0</span><b>+</b></div><p>лошадиных сил в максимуме</p></div>
+    <div class="stat reveal"><div class="num"><span data-count="2.4" data-decimal="1">0</span><b>с</b></div><p>разгон до сотни</p></div>
+    <div class="stat reveal"><div class="num"><span data-count="10">0</span></div><p>моделей в наличии</p></div>
+    <div class="stat reveal"><div class="num"><span data-count="12">0</span><b> лет</b></div><p>на рынке</p></div>
   </div>
 </section>
 
-<!-- CTA -->
 <section class="cta" id="cta">
-  <div class="cta-glow"></div>
-  <h2 class="reveal">Готов почувствовать <em>дорогу?</em></h2>
-  <p class="reveal">Запишись на тест-драйв AURON GT в своём городе. Первая поездка — за наш счёт.</p>
-  <a href="#" class="btn-main reveal">Записаться на тест-драйв</a>
+  <h2 class="reveal">Запишитесь на <em>тест-драйв</em></h2>
+  <p class="reveal">Приезжайте в шоурум, сядьте за руль и почувствуйте разницу. Первая поездка — за наш счёт.</p>
+  <a href="#" class="btn-main reveal">Оставить заявку</a>
 </section>
 
 <footer>
-  <div class="f-logo">AUR<i style="color:var(--accent);font-style:normal">O</i>N</div>
-  <div>© 2025 AURON Motors. Все права защищены.</div>
-  <div>Дизайн концепта · Не является офертой</div>
+  <div class="logo" style="font-size:.9rem">AUR<b>O</b>N</div>
+  <div>© 2025 AURON. Все права защищены.</div>
+  <div>Москва, Пресненская наб. 12 · +7 495 000-00-00</div>
 </footer>
 
 <script>
-/* Прелоадер */
+/* ---------- Данные ---------- */
+const CARS = [
+  { name: 'AURON 911 R', sub: 'Спорт-купе', price: '9.8 млн ₽', color: '#ffd60a', type: 'coupe',
+    img: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1100&q=80',
+    desc: 'Легендарная компоновка с оппозитным мотором сзади. Идеальная развесовка и руль, которым хочется управлять каждый день.',
+    specs: [['Мощность', '450 л.с.'], ['0–100 км/ч', '3.5 с'], ['Привод', 'Задний'], ['Макс. скорость', '308 км/ч']] },
+  { name: 'AURON M4 RS', sub: 'Спорт-седан', price: '7.2 млн ₽', color: '#1e5eff', type: 'sedan',
+    img: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1100&q=80',
+    desc: 'Битурбо-рядная шестёрка, полный привод и салон из мериносовой шерсти. Седан, который стирает грань между комфортом и треком.',
+    specs: [['Мощность', '510 л.с.'], ['0–100 км/ч', '3.9 с'], ['Привод', 'Полный'], ['Макс. скорость', '290 км/ч']] },
+  { name: 'AURON Viper GT', sub: 'Мускул-кар', price: '8.4 млн ₽', color: '#d90429', type: 'supercar',
+    img: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1100&q=80',
+    desc: 'Атмосферный V8 под капотом и никаких компромиссов. Чистая мощь в её самом громком виде.',
+    specs: [['Мощность', '670 л.с.'], ['0–100 км/ч', '3.0 с'], ['Привод', 'Задний'], ['Макс. скорость', '322 км/ч']] },
+  { name: 'AURON Muscle 67', sub: 'Ретро-мускул', price: '5.9 млн ₽', color: '#b31217', type: 'coupe',
+    img: 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1100&q=80',
+    desc: 'Современное прочтение классики шестидесятых: длинный капот, воздухозаборник и рычащий V8.',
+    specs: [['Мощность', '480 л.с.'], ['0–100 км/ч', '4.2 с'], ['Привод', 'Задний'], ['Макс. скорость', '270 км/ч']] },
+  { name: 'AURON i8 Hybrid', sub: 'Гибридное купе', price: '10.4 млн ₽', color: '#2ec4b6', type: 'coupe',
+    img: 'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=1100&q=80',
+    desc: 'Карбоновый монокок, ножницы-двери и гибридная установка: турбомотор сзади, электромотор спереди.',
+    specs: [['Мощность', '374 л.с.'], ['0–100 км/ч', '4.4 с'], ['Привод', 'Полный'], ['Макс. скорость', '250 км/ч']] },
+  { name: 'AURON Silver Arrow', sub: 'Представительский седан', price: '9.1 млн ₽', color: '#c0c5ce', type: 'sedan',
+    img: 'https://images.unsplash.com/photo-1542362567-b07e54358753?auto=format&fit=crop&w=1100&q=80',
+    desc: 'Флагманский седан с пневмоподвеской, массажем всех мест и тишиной в салоне на скорости 200 км/ч.',
+    specs: [['Мощность', '435 л.с.'], ['0–100 км/ч', '4.5 с'], ['Привод', 'Полный'], ['Макс. скорость', '250 км/ч']] },
+  { name: 'AURON Turbo S', sub: 'Суперкар', price: '11.2 млн ₽', color: '#ff6b00', type: 'supercar',
+    img: 'https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1100&q=80',
+    desc: 'Турбированная мощь, активная аэродинамика и керамика в тормозах. Создан для горных серпантинов.',
+    specs: [['Мощность', '650 л.с.'], ['0–100 км/ч', '2.7 с'], ['Привод', 'Полный'], ['Макс. скорость', '330 км/ч']] },
+  { name: 'AURON Fog RS', sub: 'Универсал повышенной мощности', price: '6.8 млн ₽', color: '#1a659e', type: 'wagon' ,
+    img: 'https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1100&q=80',
+    desc: 'Семейный формат с характером спорткара: 500+ сил, полный привод и багажник на 590 литров.',
+    specs: [['Мощность', '530 л.с.'], ['0–100 км/ч', '3.6 с'], ['Привод', 'Полный'], ['Макс. скорость', '285 км/ч']] },
+  { name: 'AURON R8 V10', sub: 'Суперкар средней компоновки', price: '12.6 млн ₽', color: '#495057', type: 'supercar',
+    img: 'https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?auto=format&fit=crop&w=1100&q=80',
+    desc: 'Атмосферный V10 за спиной водителя, алюминиевое шасси и полный привод. Последний из большой атмосферной эпохи.',
+    specs: [['Мощность', '620 л.с.'], ['0–100 км/ч', '3.1 с'], ['Привод', 'Полный'], ['Макс. скорость', '331 км/ч']] },
+  { name: 'AURON Cayman GTS', sub: 'Компактное купе', price: '7.6 млн ₽', color: '#e9ecef', type: 'coupe',
+    img: 'https://images.unsplash.com/photo-1553440569-bcc63803a83d?auto=format&fit=crop&w=1100&q=80',
+    desc: 'Среднемоторная компоновка, механическая самоблокировка и точность руля на грани физики.',
+    specs: [['Мощность', '400 л.с.'], ['0–100 км/ч', '4.0 с'], ['Привод', 'Задний'], ['Макс. скорость', '293 км/ч']] }
+];
+
+/* ---------- Прелоадер ---------- */
 window.addEventListener('load', () => {
-  setTimeout(() => document.getElementById('preloader').classList.add('done'), 900);
+  setTimeout(() => document.getElementById('preloader').classList.add('done'), 500);
 });
 
-/* Линии скорости в hero */
+/* ---------- Бегущая строка ---------- */
 (function () {
-  const box = document.getElementById('speedLines');
-  for (let i = 0; i < 26; i++) {
-    const s = document.createElement('span');
-    s.style.top = Math.random() * 100 + '%';
-    s.style.animationDelay = (Math.random() * 1.6) + 's';
-    s.style.animationDuration = (0.8 + Math.random() * 1.4) + 's';
-    box.appendChild(s);
-  }
+  const items = '1020 Л.С. <b>·</b> 2.4С ДО СОТНИ <b>·</b> 10 МОДЕЛЕЙ <b>·</b> ГАРАНТИЯ 5 ЛЕТ <b>·</b> TRADE-IN <b>·</b> ';
+  document.getElementById('marquee').innerHTML = '<span>' + items.repeat(4) + '</span><span>' + items.repeat(4) + '</span>';
 })();
 
-/* Частицы */
-function makeParticles(id, count) {
-  const box = document.getElementById(id);
-  if (!box) return;
-  for (let i = 0; i < count; i++) {
-    const p = document.createElement('i');
-    p.style.left = Math.random() * 100 + '%';
-    p.style.animationDuration = (5 + Math.random() * 7) + 's';
-    p.style.animationDelay = (Math.random() * 8) + 's';
-    p.style.opacity = 0.2 + Math.random() * 0.5;
-    box.appendChild(p);
-  }
-}
-makeParticles('particles', 26);
-makeParticles('particles2', 26);
+/* ---------- Галерея ---------- */
+const grid = document.getElementById('grid');
+CARS.forEach((c, i) => {
+  const card = document.createElement('article');
+  card.className = 'car-card reveal';
+  card.style.transitionDelay = (i % 4) * 0.07 + 's';
+  card.innerHTML =
+    '<div class="ph"><img src="' + c.img + '" alt="' + c.name + '" loading="lazy" ' +
+    'onerror="this.parentNode.classList.add(\'noimg\')">' +
+    '<div class="num">' + String(i + 1).padStart(2, '0') + '</div>' +
+    '<div class="view">3D-осмотр</div></div>' +
+    '<div class="meta"><div><h3>' + c.name + '</h3><span class="m-sub">' + c.sub + '</span></div>' +
+    '<span class="price">' + c.price + '</span></div>';
+  card.addEventListener('click', () => openModal(i));
+  grid.appendChild(card);
+});
 
-/* Скролл: прогресс, навбар, параллакс hero */
-const heroContent = document.getElementById('heroContent');
+/* ---------- Скролл ---------- */
 const nav = document.getElementById('nav');
 const progress = document.getElementById('progress');
+const heroImg = document.getElementById('heroImg');
 
 function onScroll() {
   const y = window.scrollY;
-  const doc = document.documentElement.scrollHeight - window.innerHeight;
+  const doc = document.documentElement.scrollHeight - innerHeight;
   progress.style.width = (y / doc * 100) + '%';
   nav.classList.toggle('scrolled', y > 40);
-
-  const h = window.innerHeight;
-  if (y < h) {
-    const t = y / h;
-    heroContent.style.transform = `translateY(${t * 160}px) scale(${1 - t * 0.25}) rotateX(${t * 14}deg)`;
-    heroContent.style.opacity = 1 - t * 1.25;
-  }
+  if (y < innerHeight) heroImg.style.transform = 'translateY(' + y * 0.25 + 'px)';
 }
-window.addEventListener('scroll', onScroll, { passive: true });
+addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
-/* Скролл-сцены: числа уезжают, орбиты крутятся, текст плавно проявляется */
-const sceneTrack = document.querySelector('.scene-track');
-const sceneEls = document.querySelectorAll('.scene');
-const nums = document.querySelectorAll('.scene-num');
-const orbits = document.querySelectorAll('.orbit');
-
-function updateScenes() {
-  if (!sceneTrack) return;
-  const rect = sceneTrack.getBoundingClientRect();
-  const total = rect.height - window.innerHeight;
-  const p = Math.min(1, Math.max(0, -rect.top / total));
-  const p360 = p * 360 * 2.2;
-
-  nums.forEach((n, i) => {
-    const local = p * (nums.length - 1) - i;
-    n.style.transform = `translate(-50%, -50%) translateY(${local * -260}px) scale(${1 + Math.abs(local) * 0.6})`;
-    n.style.opacity = Math.max(0, 1 - Math.abs(local) * 1.4);
-  });
-
-  orbits.forEach(o => {
-    const speed = parseFloat(o.dataset.orbit);
-    o.style.transform = `rotate(${p360 * speed}deg) scale(${0.9 + Math.sin(p * Math.PI) * 0.35})`;
-    o.style.opacity = Math.sin(p * Math.PI) * 0.9;
-  });
-
-  sceneEls.forEach((s, i) => {
-    const center = (i + 0.5) / sceneEls.length;
-    const d = Math.abs(p - center) * sceneEls.length;
-    const inner = s.querySelector('.scene-inner');
-    const vis = Math.max(0, 1 - d);
-    inner.style.opacity = vis;
-    inner.style.transform = `translateY(${(1 - vis) * 70}px) scale(${0.9 + vis * 0.1})`;
-    s.style.visibility = vis > 0.01 ? 'visible' : 'hidden';
-  });
-}
-window.addEventListener('scroll', updateScenes, { passive: true });
-window.addEventListener('resize', updateScenes);
-updateScenes();
-
-/* Появление блоков */
-const io = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      e.target.classList.add('in');
-      io.unobserve(e.target);
-    }
-  });
-}, { threshold: 0.18 });
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}), { threshold: 0.15 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-/* ---------- 3D-шоурум на Three.js ---------- */
-(async function () {
-  const canvas = document.getElementById('scene3d');
-  if (!canvas || !window.WebGLRenderingContext) return;
+/* Счётчики */
+const cio = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const el = e.target, target = parseFloat(el.dataset.count), dec = +(el.dataset.decimal || 0);
+  const t0 = performance.now(), dur = 1600;
+  (function tick(t) {
+    const k = Math.min(1, (t - t0) / dur), eased = 1 - Math.pow(1 - k, 3);
+    el.textContent = (target * eased).toFixed(dec);
+    if (k < 1) requestAnimationFrame(tick);
+  })(t0);
+  cio.unobserve(el);
+}), { threshold: 0.6 });
+document.querySelectorAll('[data-count]').forEach(el => cio.observe(el));
 
-  const THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+/* ---------- Модалка + 3D ---------- */
+const modal = document.getElementById('modal');
+const mBody = document.getElementById('mBody');
+let currentIndex = 0;
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+function openModal(i) {
+  currentIndex = i;
+  const c = CARS[i];
+  mBody.innerHTML =
+    '<span class="label">' + String(i + 1).padStart(2, '0') + ' · ' + c.sub + '</span>' +
+    '<h2>' + c.name + '</h2>' +
+    '<p class="m-sub">' + c.desc + '</p>' +
+    '<div class="m-specs">' + c.specs.map(([k, v]) => '<div><span>' + k + '</span><b>' + v + '</b></div>').join('') + '</div>' +
+    '<div class="m-price-row"><span class="price">' + c.price + '</span><small>с учётом доставки</small></div>' +
+    '<a href="#cta" class="m-btn" onclick="closeModal()">Записаться на тест-драйв</a>';
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  initThree().then(() => showCar(c));
+}
+function closeModal() {
+  modal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('mClose').addEventListener('click', closeModal);
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* --- Three.js --- */
+let THREEp = null, inited = false;
+let renderer, scene, camera, car = null, wheels = [];
+let targetRY = 0.6, currentRY = 0.6, velocity = 0, dragging = false, lastX = 0;
+
+const TYPES = {
+  coupe: {
+    body: [[-2.2, 0.2], [-2.25, 0.66], [-1.5, 0.76], [-0.8, 0.78], [-0.2, 0.6], [0.9, 0.55], [1.7, 0.6], [2.2, 0.52], [2.22, 0.18], [1.5, 0.13], [-1.5, 0.13]],
+    cabin: [[-1.0, 0.72], [-0.6, 1.22], [0.3, 1.24], [0.85, 0.74]], bodyW: 1.7,
+    wheels: { r: 0.45, y: 0.45, xF: 1.4, xR: -1.4, z: 0.9 }, nose: 2.2, tailX: -2.26, lightY: 0.52, camY: 0.7
+  },
+  sedan: {
+    body: [[-2.5, 0.16], [-2.55, 0.6], [-2.0, 0.68], [-1.1, 0.7], [-0.4, 0.52], [0.9, 0.46], [1.9, 0.5], [2.55, 0.44], [2.56, 0.14], [1.7, 0.1], [-1.7, 0.1]],
+    cabin: [[-1.2, 0.64], [-0.75, 1.06], [0.35, 1.08], [1.0, 0.62]], bodyW: 1.75,
+    wheels: { r: 0.44, y: 0.44, xF: 1.75, xR: -1.65, z: 0.95 }, nose: 2.55, tailX: -2.56, lightY: 0.46, camY: 0.65
+  },
+  supercar: {
+    body: [[-2.3, 0.18], [-2.35, 0.62], [-1.7, 0.72], [-0.9, 0.74], [-0.35, 0.55], [0.9, 0.5], [1.7, 0.55], [2.3, 0.5], [2.32, 0.16], [1.6, 0.12], [-1.6, 0.12]],
+    cabin: [[-1.05, 0.68], [-0.65, 1.18], [0.25, 1.2], [0.8, 0.7]], bodyW: 1.72,
+    wheels: { r: 0.46, y: 0.46, xF: 1.5, xR: -1.45, z: 0.92 }, nose: 2.3, tailX: -2.36, lightY: 0.5, camY: 0.7, spoiler: true, spoilerY: 1.0
+  },
+  wagon: {
+    body: [[-2.45, 0.2], [-2.5, 0.72], [-2.0, 0.95], [-0.4, 1.0], [0.6, 0.72], [1.9, 0.6], [2.4, 0.55], [2.42, 0.18], [1.6, 0.13], [-1.6, 0.13]],
+    cabin: [[-1.9, 0.9], [-1.5, 1.35], [0.3, 1.38], [0.9, 0.76]], bodyW: 1.8,
+    wheels: { r: 0.47, y: 0.47, xF: 1.6, xR: -1.6, z: 0.95 }, nose: 2.4, tailX: -2.5, lightY: 0.5, camY: 0.8
+  }
+};
+
+let paintMat, darkMat, glowTailMat, glowHeadMat, underLight;
+
+async function initThree() {
+  if (inited) return;
+  inited = true;
+  THREEp = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+  const THREE = THREEp;
+  const canvas = document.getElementById('m3d');
+
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 
-  const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x07080c, 0.05);
+  scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x0b0b0d, 0.045);
+  camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  camera.position.set(0, 2.6, 9.5);
 
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-  camera.position.set(0, 2.4, 9);
+  scene.add(new THREE.AmbientLight(0x404448, 1.4));
+  const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(5, 9, 6); scene.add(key);
+  const fill = new THREE.DirectionalLight(0x8899aa, 0.8); fill.position.set(-6, 4, -5); scene.add(fill);
+  underLight = new THREE.PointLight(0xffffff, 0, 8); scene.add(underLight);
 
-  scene.add(new THREE.AmbientLight(0x334, 1.2));
-  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(5, 8, 6); scene.add(key);
-  const rimA = new THREE.PointLight(0xff2d55, 40, 30); rimA.position.set(-6, 2, -4); scene.add(rimA);
-  const rimB = new THREE.PointLight(0x00e5ff, 40, 30); rimB.position.set(6, 2, -4); scene.add(rimB);
+  const grid = new THREE.GridHelper(60, 60, 0x2a2d33, 0x17181c);
+  grid.material.transparent = true; grid.material.opacity = 0.8; scene.add(grid);
 
-  const grid = new THREE.GridHelper(60, 60, 0x00e5ff, 0x0e2233);
-  grid.material.transparent = true; grid.material.opacity = 0.35;
-  grid.position.y = -0.01; scene.add(grid);
+  paintMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.85, roughness: 0.3 });
+  darkMat = new THREE.MeshStandardMaterial({ color: 0x0a0b0e, metalness: 0.6, roughness: 0.45 });
+  glowTailMat = new THREE.MeshBasicMaterial({ color: 0xff2200 });
+  glowHeadMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
-  const floor = new THREE.Mesh(
-    new THREE.CircleGeometry(30, 48),
-    new THREE.MeshStandardMaterial({ color: 0x05060a, metalness: 0.7, roughness: 0.5 })
-  );
-  floor.rotation.x = -Math.PI / 2; scene.add(floor);
-
-  const paint = new THREE.MeshStandardMaterial({ color: 0xff2d55, metalness: 0.85, roughness: 0.28 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x0a0b12, metalness: 0.6, roughness: 0.4 });
-  const glass = new THREE.MeshPhysicalMaterial({ color: 0x0b1220, metalness: 0.9, roughness: 0.08, transparent: true, opacity: 0.9 });
-  const glowC = new THREE.MeshBasicMaterial({ color: 0x00e5ff });
-  const glowHead = new THREE.MeshBasicMaterial({ color: 0xff2d55 });
-
-  const CARS = {
-    gt: {
-      name: 'AURON GT', sub: 'Флагманский гиперкар', price: '12.9 млн ₽', color: '#ff2d55', camY: 0.7,
-      specs: [['Мощность', '1020 л.с.'], ['0–100 км/ч', '2.4 с'], ['Запас хода', '700 км'], ['Макс. скорость', '340 км/ч']],
-      bodyW: 1.7,
-      body: [[-2.3, 0.18], [-2.35, 0.62], [-1.7, 0.72], [-0.9, 0.74], [-0.35, 0.55], [0.9, 0.5], [1.7, 0.55], [2.3, 0.5], [2.32, 0.16], [1.6, 0.12], [-1.6, 0.12]],
-      cabinW: 1.35,
-      cabin: [[-1.05, 0.68], [-0.65, 1.18], [0.25, 1.2], [0.8, 0.7]],
-      wheels: { r: 0.46, y: 0.46, xF: 1.5, xR: -1.45, z: 0.92 },
-      spoiler: true, spoilerY: 1.0, nose: 2.3, tailX: -2.36, lightY: 0.5
-    },
-    s: {
-      name: 'AURON S', sub: 'Спорт-седан на каждый день', price: '7.4 млн ₽', color: '#00e5ff', camY: 0.65,
-      specs: [['Мощность', '660 л.с.'], ['0–100 км/ч', '3.1 с'], ['Запас хода', '640 км'], ['Макс. скорость', '280 км/ч']],
-      bodyW: 1.75,
-      body: [[-2.5, 0.16], [-2.55, 0.6], [-2.0, 0.68], [-1.1, 0.7], [-0.4, 0.52], [0.9, 0.46], [1.9, 0.5], [2.55, 0.44], [2.56, 0.14], [1.7, 0.1], [-1.7, 0.1]],
-      cabinW: 1.4,
-      cabin: [[-1.2, 0.64], [-0.75, 1.06], [0.35, 1.08], [1.0, 0.62]],
-      wheels: { r: 0.44, y: 0.44, xF: 1.75, xR: -1.65, z: 0.95 },
-      spoiler: false, nose: 2.55, tailX: -2.56, lightY: 0.46
-    },
-    x: {
-      name: 'AURON X', sub: 'Кроссовер-купе полного привода', price: '6.2 млн ₽', color: '#bfff00', camY: 0.95,
-      specs: [['Мощность', '540 л.с.'], ['0–100 км/ч', '3.9 с'], ['Запас хода', '720 км'], ['Макс. скорость', '250 км/ч']],
-      bodyW: 1.8,
-      body: [[-2.1, 0.45], [-2.15, 0.95], [-1.4, 1.05], [-0.5, 1.02], [0.4, 0.85], [1.4, 0.8], [2.1, 0.85], [2.12, 0.4], [1.4, 0.35], [-1.4, 0.35]],
-      cabinW: 1.45,
-      cabin: [[-1.0, 1.0], [-0.55, 1.6], [0.4, 1.62], [0.95, 1.02]],
-      wheels: { r: 0.6, y: 0.6, xF: 1.4, xR: -1.35, z: 0.95 },
-      spoiler: false, nose: 2.12, tailX: -2.16, lightY: 0.82
-    }
-  };
-
-  let car = null, wheels = [], under = null;
-  const state = { current: 'gt', colors: { gt: '#ff2d55', s: '#00e5ff', x: '#bfff00' } };
-
-  function profileShape(pts, w) {
-    const s = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1])));
-    const g = new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 3 });
-    g.translate(0, 0, -w / 2);
-    return g;
-  }
-
-  function disposeCar() {
-    if (!car) return;
-    car.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
-    scene.remove(car); car = null;
-  }
-
-  function buildCar(id) {
-    disposeCar();
-    const c = CARS[id];
-    car = new THREE.Group();
-    wheels = [];
-
-    const body = new THREE.Mesh(profileShape(c.body, c.bodyW), paint);
-    body.rotation.y = Math.PI / 2;
-    car.add(body);
-
-    const cabin = new THREE.Mesh(profileShape(c.cabin, c.cabinW), glass);
-    cabin.rotation.y = Math.PI / 2;
-    car.add(cabin);
-
-    if (c.spoiler) {
-      const sp = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.07, 0.42), dark);
-      sp.position.set(c.tailX + 0.21, c.spoilerY, 0);
-      car.add(sp);
-      [-0.75, 0.75].forEach(z => {
-        const st = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.3, 0.09), dark);
-        st.position.set(c.tailX + 0.21, c.spoilerY - 0.16, z); car.add(st);
-      });
-    }
-
-    const wheelG = new THREE.CylinderGeometry(c.wheels.r, c.wheels.r, 0.34, 28);
-    const rimG = new THREE.TorusGeometry(c.wheels.r + 0.01, 0.035, 10, 40);
-    [[c.wheels.xR, c.wheels.z], [c.wheels.xR, -c.wheels.z], [c.wheels.xF, c.wheels.z], [c.wheels.xF, -c.wheels.z]].forEach(([x, z]) => {
-      const w = new THREE.Group();
-      const tire = new THREE.Mesh(wheelG, dark); tire.rotation.x = Math.PI / 2;
-      const rim = new THREE.Mesh(rimG, glowC); rim.rotation.x = Math.PI / 2;
-      rim.position.x = z > 0 ? 0.18 : -0.18;
-      w.add(tire, rim);
-      w.position.set(x, c.wheels.y, z);
-      wheels.push(w); car.add(w);
-    });
-
-    const headG = new THREE.BoxGeometry(0.08, 0.09, 0.5);
-    [c.wheels.z * 0.6, -c.wheels.z * 0.6].forEach(z => {
-      const l = new THREE.Mesh(headG, glowHead); l.position.set(c.nose, c.lightY, z); car.add(l);
-    });
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, c.bodyW * 0.9), glowC);
-    tail.position.set(c.tailX, c.lightY + 0.05, 0); car.add(tail);
-
-    under = new THREE.PointLight(paint.color.getHex(), 26, 8);
-    under.position.set(0, 0.15, 0); car.add(under);
-
-    car.scale.setScalar(0.001);
-    scene.add(car);
-  }
-
-  function applyColor(hex) {
-    paint.color.set(hex);
-    glowHead.color.set(hex);
-    if (under) under.color.set(hex);
-  }
-
-  const infoEl = document.getElementById('carInfo');
-  let infoTimer = null;
-  function renderInfo(id, animate = true) {
-    const c = CARS[id];
-    const fill = () => {
-      infoEl.innerHTML = '<h3>' + c.name + '</h3><div class="sub">' + c.sub + '</div>' +
-        c.specs.map(([k, v]) => '<div class="spec-row"><span>' + k + '</span><b>' + v + '</b></div>').join('') +
-        '<div class="car-price">' + c.price + '</div>';
-    };
-    if (!animate) { fill(); return; }
-    infoEl.classList.add('switching');
-    clearTimeout(infoTimer);
-    infoTimer = setTimeout(() => { fill(); infoEl.classList.remove('switching'); }, 260);
-  }
-
-  function syncPaints(hex) {
-    document.querySelectorAll('.paint').forEach(p =>
-      p.classList.toggle('active', p.dataset.color.toLowerCase() === hex.toLowerCase()));
-  }
-
-  let targetRY = 0.6, currentRY = 0.6, velocity = 0, dragging = false, lastX = 0, idle = 0;
   canvas.addEventListener('pointerdown', e => {
     dragging = true; lastX = e.clientX; canvas.classList.add('dragging');
     canvas.setPointerCapture(e.pointerId);
@@ -758,82 +506,93 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
     dragging = false; canvas.classList.remove('dragging');
   }));
 
-  document.querySelectorAll('.paint').forEach(p => p.addEventListener('click', () => {
-    state.colors[state.current] = p.dataset.color;
-    applyColor(p.dataset.color);
-    syncPaints(p.dataset.color);
-  }));
-
-  document.querySelectorAll('.car-tab').forEach(tab => tab.addEventListener('click', () => {
-    const id = tab.dataset.car;
-    if (id === state.current || !CARS[id]) return;
-    state.current = id;
-    document.querySelectorAll('.car-tab').forEach(t => t.classList.toggle('active', t === tab));
-    buildCar(id);
-    applyColor(state.colors[id]);
-    syncPaints(state.colors[id]);
-    renderInfo(id);
-    targetRY = -0.6; currentRY = -1.6;
-    idle = 0;
-  }));
-
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
   }
-  window.addEventListener('resize', resize); resize();
+  addEventListener('resize', resize); resize();
 
-  let visible = false;
-  new IntersectionObserver(en => { visible = en[0].isIntersecting; }, { threshold: 0.05 })
-    .observe(document.getElementById('models'));
-
-  buildCar(state.current);
-  applyColor(state.colors[state.current]);
-  syncPaints(state.colors[state.current]);
-  renderInfo(state.current, false);
-
-  const clock = new THREE.Clock();
   (function loop() {
     requestAnimationFrame(loop);
-    if (!visible || !car) return;
-    const t = clock.getElapsedTime();
-    if (!dragging) {
-      velocity *= 0.94; targetRY += velocity;
-      idle += 0.016;
-      if (idle > 1.2) targetRY += 0.004;
-    } else idle = 0;
+    if (!modal.classList.contains('open')) return;
+    const t = performance.now() / 1000;
+    if (!dragging) { velocity *= 0.94; targetRY += velocity + 0.003; }
     currentRY += (targetRY - currentRY) * 0.08;
-    car.rotation.y = currentRY;
-    car.position.y = Math.sin(t * 1.4) * 0.05 + 0.03;
-    car.rotation.z = Math.sin(t * 0.8) * 0.012;
-    const sc = car.scale.x + (1 - car.scale.x) * 0.08;
-    car.scale.setScalar(sc);
-    wheels.forEach(w => { w.children[0].rotation.z -= 0.05; });
-    camera.position.x += ((Math.sin(t * 0.3) * 1.4) - camera.position.x) * 0.02;
-    camera.lookAt(0, CARS[state.current].camY, 0);
+    if (car) {
+      car.rotation.y = currentRY;
+      car.position.y = Math.sin(t * 1.2) * 0.04;
+      car.scale.x += (1 - car.scale.x) * 0.09;
+      car.scale.y = car.scale.z = car.scale.x;
+      wheels.forEach(w => { w.children[0].rotation.z -= 0.04; });
+    }
+    camera.position.x += (Math.sin(t * 0.25) * 1.2 - camera.position.x) * 0.02;
+    camera.lookAt(0, 0.65, 0);
     renderer.render(scene, camera);
   })();
-})();
+}
 
-/* Счётчики статистики */
-const counterIO = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (!e.isIntersecting) return;
-    const el = e.target;
-    const target = parseFloat(el.dataset.count);
-    const dec = parseInt(el.dataset.decimal || 0);
-    const t0 = performance.now(), dur = 1800;
-    (function tick(t) {
-      const k = Math.min(1, (t - t0) / dur);
-      const eased = 1 - Math.pow(1 - k, 3);
-      el.textContent = (target * eased).toFixed(dec);
-      if (k < 1) requestAnimationFrame(tick);
-    })(t0);
-    counterIO.unobserve(el);
+function showCar(c) {
+  const THREE = THREEp;
+  if (car) { car.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); scene.remove(car); }
+  const cfg = TYPES[c.type] || TYPES.coupe;
+  car = new THREE.Group();
+  wheels = [];
+
+  paintMat.color.set(c.color);
+  underLight.color.set(c.color);
+  underLight.intensity = 18;
+  underLight.position.set(0, 0.1, 0);
+
+  function profileShape(pts, w) {
+    const s = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1])));
+    const g = new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 3 });
+    g.translate(0, 0, -w / 2);
+    return g;
+  }
+
+  const body = new THREE.Mesh(profileShape(cfg.body, cfg.bodyW), paintMat);
+  body.rotation.y = Math.PI / 2; car.add(body);
+
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0x0b1018, metalness: 0.9, roughness: 0.1, transparent: true, opacity: 0.92 });
+  const cabin = new THREE.Mesh(profileShape(cfg.cabin, cfg.bodyW - 0.3), glass);
+  cabin.rotation.y = Math.PI / 2; car.add(cabin);
+
+  if (cfg.spoiler) {
+    const sp = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.07, 0.42), darkMat);
+    sp.position.set(cfg.tailX + 0.21, cfg.spoilerY, 0); car.add(sp);
+    [-0.75, 0.75].forEach(z => {
+      const st = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.3, 0.09), darkMat);
+      st.position.set(cfg.tailX + 0.21, cfg.spoilerY - 0.16, z); car.add(st);
+    });
+  }
+
+  const wheelG = new THREE.CylinderGeometry(cfg.wheels.r, cfg.wheels.r, 0.34, 28);
+  const rimG = new THREE.TorusGeometry(cfg.wheels.r + 0.01, 0.035, 10, 40);
+  const rimMat = new THREE.MeshBasicMaterial({ color: 0x777d88 });
+  [[cfg.wheels.xR, cfg.wheels.z], [cfg.wheels.xR, -cfg.wheels.z], [cfg.wheels.xF, cfg.wheels.z], [cfg.wheels.xF, -cfg.wheels.z]].forEach(([x, z]) => {
+    const w = new THREE.Group();
+    const tire = new THREE.Mesh(wheelG, darkMat); tire.rotation.x = Math.PI / 2;
+    const rim = new THREE.Mesh(rimG, rimMat); rim.rotation.x = Math.PI / 2;
+    rim.position.x = z > 0 ? 0.18 : -0.18;
+    w.add(tire, rim);
+    w.position.set(x, cfg.wheels.y, z);
+    wheels.push(w); car.add(w);
   });
-}, { threshold: 0.6 });
-document.querySelectorAll('[data-count]').forEach(el => counterIO.observe(el));
+
+  const headG = new THREE.BoxGeometry(0.08, 0.09, 0.5);
+  [cfg.wheels.z * 0.6, -cfg.wheels.z * 0.6].forEach(z => {
+    const l = new THREE.Mesh(headG, glowHeadMat); l.position.set(cfg.nose, cfg.lightY, z); car.add(l);
+  });
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, cfg.bodyW * 0.9), glowTailMat);
+  tail.position.set(cfg.tailX, cfg.lightY + 0.05, 0); car.add(tail);
+
+  car.scale.setScalar(0.001);
+  scene.add(car);
+
+  targetRY = -0.5; currentRY = -1.5; velocity = 0;
+}
 </script>
 </body>
 </html>
